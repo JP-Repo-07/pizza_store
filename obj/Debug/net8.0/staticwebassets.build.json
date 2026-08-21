@@ -1,0 +1,11 @@
+{
+  "Version": 1,
+  "Hash": "Kj1AAzBsQgY7jeMRPFjyUD3qdVfsL4cPWyWRi/tBeJ8=",
+  "Source": "pizza-store",
+  "BasePath": "_content/pizza-store",
+  "Mode": "Default",
+  "ManifestType": "Build",
+  "ReferencedProjectsConfiguration": [],
+  "DiscoveryPatterns": [],
+  "Assets": []
+}
