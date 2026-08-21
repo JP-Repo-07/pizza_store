@@ -51,7 +51,7 @@ http://localhost:5149 (depends on what displays on your terminal)
 
 ## Testing API
 
-# Using Postman
+### Using Postman
 Get all pizzas → GET http://localhost:5149/api/pizza
 
 Get pizza by ID → GET http://localhost:5149/api/pizza/{id}
@@ -73,6 +73,6 @@ Delete pizza → DELETE http://localhost:5149/api/pizza/{id}
   
 ---
 
-# Using Swagger UI
+### Using Swagger UI
 Run the app and open:
 http://localhost:5149/swagger
