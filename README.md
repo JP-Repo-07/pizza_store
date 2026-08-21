@@ -1,45 +1,62 @@
-# pizza_store
-**Instructions on how to setups and run the code.**
+# Pizza Store API
 
-**Install the tools needed:**
-Visual Studio Code — IDE for coding
-Git — version control
-ASP.NET 8 Core SDK — to run Web API
-Postman — for API testing
------------------------------------------------------------------------------------
-**Download the source code from Git:**
-Open CMD and use "git clone https://github.com/JP-Repo-07/pizza_store.git" to properly download the source code.
-Click the folder and click Open in Code
------------------------------------------------------------------------------------
-**Dependencies(s):**
-Open Visual Studio Code then press Ctrl + J to open the terminal then put this.
-  * dotnet add package Microsoft.EntityFrameworkCore.InMemory --version 8.* (specify the version for compatibility)
-  * dotnet restore (to install dependencies)
+A simple ASP.NET Core Web API project for managing pizzas and toppings.
 
-To run the program:
-  * dotnet run
------------------------------------------------------------------------------------
-**After running the program you will see something like this:**
-Building...                      
+---
+
+## Tools Needed
+Install the following before running the project:
+- Visual Studio Code — IDE for coding  
+- Git — version control  
+- ASP.NET 8 Core SDK — to run Web API  
+- Postman — for API testing  
+
+---
+
+## Download the Source Code
+Open CMD and run:
+```bash
+git clone https://github.com/JP-Repo-07/pizza_store.git
+```
+
+## Dependencies
+Since this project uses In‑Memory Database, install only:
+```bash
+dotnet add package Microsoft.EntityFrameworkCore.InMemory --version 8.*
+```
+```bash
+dotnet restore
+```
+
+---
+
+## Run the Program
+```bash
+dotnet run
+```
+You should see output like:
+
+Building...
 info: Microsoft.Hosting.Lifetime[14]
       Now listening on: http://localhost:5149
 info: Microsoft.Hosting.Lifetime[0]
       Application started. Press Ctrl+C to shut down.
 info: Microsoft.Hosting.Lifetime[0]
       Hosting environment: Development
-info: Microsoft.Hosting.Lifetime[0]
------------------------------------------------------------------------------------
 
-The "http://localhost:5149" will be your link
+Your API will be available at:
+http://localhost:5149 (depends on what displays on your terminal)
 
------------------------------------------------------------------------------------
-**Testing the API**
-Using Postman
-Get all pizzas → GET https://localhost:5149/api/pizza
+---
 
-Get pizza by ID → GET https://localhost:5149/api/pizza/{id}
+## Testing API
 
-Create pizza → POST https://localhost:5149/api/pizza
+# Using Postman
+Get all pizzas → GET http://localhost:5149/api/pizza
+
+Get pizza by ID → GET http://localhost:5149/api/pizza/{id}
+
+Create pizza → POST http://localhost:5149/api/pizza
 
 Body (JSON):
 {
@@ -48,14 +65,14 @@ Body (JSON):
   "toppings_id": 1
 }
 
-Update pizza → PATCH https://localhost:5149/api/pizza/{id}
+Update pizza → PATCH http://localhost:5149/api/pizza/{id}
 
-Delete pizza → DELETE https://localhost:5149/api/pizza/{id}
------------------------------------------------------------------------------------
+Delete pizza → DELETE http://localhost:5149/api/pizza/{id}
 
-The pattern applies to /api/toppings
+* The same pattern applies to /api/toppings.
+  
+---
 
------------------------------------------------------------------------------------
-
-You can test direct in the browser using the Swagger UI
-https://localhost:5149/swagger
+# Using Swagger UI
+Run the app and open:
+http://localhost:5149/swagger
