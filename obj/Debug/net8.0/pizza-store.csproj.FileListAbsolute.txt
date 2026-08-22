@@ -39,3 +39,4 @@ C:\Users\USER\OneDrive\Documents\Sandbox\pizza-store\obj\Debug\net8.0\refint\piz
 C:\Users\USER\OneDrive\Documents\Sandbox\pizza-store\obj\Debug\net8.0\pizza-store.pdb
 C:\Users\USER\OneDrive\Documents\Sandbox\pizza-store\obj\Debug\net8.0\pizza-store.genruntimeconfig.cache
 C:\Users\USER\OneDrive\Documents\Sandbox\pizza-store\obj\Debug\net8.0\ref\pizza-store.dll
+C:\Users\USER\OneDrive\Documents\Sandbox\pizza-store\obj\Debug\net8.0\pizza-store.sourcelink.json

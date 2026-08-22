@@ -7,10 +7,10 @@ namespace pizza_store.DTO;
 public class PizzaDTO
 {
     public string name { set; get; } = string.Empty;
-    public string toppings_name { get; set; } = string.Empty;
     public int price { set; get; }
     public DateTime createAt { get; set; }
     public DateTime updateAt { get; set; }
+    public List<string> Toppings { get; set; } = new();
 
     // Constructor that accepts PizzaResult
     public PizzaDTO(PizzaStoreService.PizzaResult result, AppDbContext db)
@@ -22,22 +22,21 @@ public class PizzaDTO
 
         name = result.Pizza.name;
         price = result.Pizza.price;
-        createAt = result.Pizza.createAt;
-        updateAt = result.Pizza.updateAt;
-        toppings_name = db.Toppings
-                        .FirstOrDefault(t => t.id == result.Pizza.toppings_id)?.name
-                        ?? "No Topping";
+        createAt = result.Pizza.createdAt;
+        updateAt = result.Pizza.updatedAt;
+        Toppings = result.Pizza.PizzaToppings.Select(pt => pt.Topping.name).ToList();
     }
 
     public PizzaDTO(Pizzas pizza, AppDbContext db)
     {
         name = pizza.name;
         price = pizza.price;
-        createAt = pizza.createAt;
-        updateAt = pizza.updateAt;
-        toppings_name = db.Toppings
-                          .FirstOrDefault(t => t.id == pizza.toppings_id)?.name
-                          ?? "No Topping";
+        createAt = pizza.createdAt;
+        updateAt = pizza.updatedAt;
+        Toppings = db.PizzaToppings
+                            .Where(pt => pt.PizzaId == pizza.id)
+                            .Select(t => t.Topping.name)
+                            .ToList();
     }
 }
 

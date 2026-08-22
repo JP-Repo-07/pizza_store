@@ -11,29 +11,33 @@ public class PizzaStoreService(AppDbContext _db)
     public record PizzaResult(bool Success, string? Error, Pizzas? Pizza);
 
 
-    public IEnumerable<Pizzas> GetAllPizza() => _db.Pizzas.ToList();
+    public IEnumerable<Pizzas> GetAllPizza() => _db.Pizzas.Include(pt => pt.PizzaToppings).ThenInclude(pt => pt.Topping).ToList();
 
-    public Pizzas? GetPizzaById(int _id) => _db.Pizzas.Find(_id);
+    public Pizzas? GetPizzaById(int _id)
+    {
+        return _db.Pizzas.Include(pt => pt.PizzaToppings).ThenInclude(pt => pt.Topping).FirstOrDefault(p => p.id == _id);
+    }
 
-    public PizzaResult CreatePizza(Pizzas pizzas)
+    public PizzaResult CreatePizza(Pizzas pizzas, List<int> toppings_id)
     {
 
-        var existing = _db.Pizzas.Any(item => item.name == pizzas.name);
-        if (existing)
+        if (_db.Pizzas.Any(item => item.name == pizzas.name))
         {
             return new PizzaResult(false, "Pizza already exist", null);
         }
 
-        var toppingsExist = _db.Pizzas.Any(item => item.toppings_id == pizzas.toppings_id);
-        if (toppingsExist)
+        foreach (var tids in toppings_id)
         {
-            return new PizzaResult(false, "Toppings already exist", null);
-        }
 
-        var toppingsNotExist = _db.Toppings.Any(item => item.id == pizzas.toppings_id);
-        if (!toppingsNotExist)
-        {
-            return new PizzaResult(false, "Toppings not found", null);
+            if (tids == 0) continue;
+
+            var topping = _db.Toppings.Find(tids);
+            if (topping == null)
+            {
+                return new PizzaResult(false, "Topping not found", null);
+            }
+
+            pizzas.PizzaToppings.Add(new PizzaTopping { Pizza = pizzas, Topping = topping });
         }
 
         if (pizzas.price <= 0)
@@ -41,47 +45,72 @@ public class PizzaStoreService(AppDbContext _db)
             return new PizzaResult(false, "Price must be greater than zero", null);
         }
 
+        pizzas.createdAt = DateTime.UtcNow;
+        pizzas.updatedAt = DateTime.UtcNow;
 
         _db.Pizzas.Add(pizzas);
         _db.SaveChanges();
-        return new PizzaResult(true, null, pizzas);
+
+        var savedPizza = _db.Pizzas
+                .Include(p => p.PizzaToppings)
+                .ThenInclude(pt => pt.Topping)
+                .First(p => p.id == pizzas.id);
+
+        return new PizzaResult(true, null, savedPizza);
     }
 
-    public PizzaResult UpdatePizza(int _id, Pizzas pizzas)
+    public PizzaResult UpdatePizza(int id, Pizzas updatedPizza, List<int> toppingIds)
     {
-        var existing = _db.Pizzas.FirstOrDefault(item => item.id == _id);
+        var existing = _db.Pizzas
+            .Include(p => p.PizzaToppings) // ✅ load join rows
+            .FirstOrDefault(p => p.id == id);
+
         if (existing == null)
-        {
             return new PizzaResult(false, "Pizza not found", null);
-        }
 
-        var pizzaDuplicate = _db.Pizzas.Any(item => item.name == pizzas.name && item.id != _id);
-        if (pizzaDuplicate)
-        {
-            return new PizzaResult(false, "Pizza already exist", null);
-        }
+        var duplicate = _db.Pizzas.Any(p => p.name == updatedPizza.name && p.id != id);
+        if (duplicate)
+            return new PizzaResult(false, "Pizza already exists", null);
 
-        if (pizzas.toppings_id != 0)
-        {
-            var toppingExist = _db.Toppings.FirstOrDefault(item => item.id == pizzas.toppings_id);
-            if (toppingExist == null)
-            {
-                return new PizzaResult(false, "Topping not found", null);
-            }
-        }
-
-        if (pizzas.price <= 0)
-        {
+        if (updatedPizza.price <= 0)
             return new PizzaResult(false, "Price must be greater than 0", null);
-        }
 
-        existing.name = pizzas.name;
-        existing.toppings_id = pizzas.toppings_id;
-        existing.price = pizzas.price;
+        // ✅ update fields
+        existing.name = updatedPizza.name;
+        existing.price = updatedPizza.price;
+        existing.updatedAt = DateTime.UtcNow;
+
+        // ✅ clear old toppings
+        existing.PizzaToppings.Clear();
+
+        // ✅ add new toppings
+        foreach (var tid in toppingIds)
+        {
+            if (tid == 0) continue;
+
+            var topping = _db.Toppings.Find(tid);
+            if (topping == null)
+                return new PizzaResult(false, $"Topping with id {tid} not found", null);
+
+            existing.PizzaToppings.Add(new PizzaTopping
+            {
+                PizzaId = existing.id,
+                ToppingId = tid,
+                Topping = topping
+            });
+        }
 
         _db.SaveChanges();
-        return new PizzaResult(true, null, existing);
+
+        // ✅ reload with toppings included
+        var savedPizza = _db.Pizzas
+            .Include(p => p.PizzaToppings)
+            .ThenInclude(pt => pt.Topping)
+            .First(p => p.id == existing.id);
+
+        return new PizzaResult(true, null, savedPizza);
     }
+
 
     public PizzaResult DeletePizza(int _id)
     {
@@ -131,7 +160,7 @@ public class ToppingsService(AppDbContext _db)
             return new ToppingsResult(false, "Topping not found", null);
         }
 
-        var toppingDuplicate = _db.Toppings.Any(item => item.name == toppings.name);
+        var toppingDuplicate = _db.Toppings.Any(item => item.name == toppings.name && item.id != _id);
         if (toppingDuplicate)
         {
             return new ToppingsResult(false, "Topping already exist", null);

@@ -6,13 +6,30 @@ using pizza_store.Data;
 
 namespace pizza_store.Controllers;
 
+public class PizzaRequest
+{
+    public string Name { get; set; } = string.Empty;
+    public int Price { get; set; }
+    public List<int> ToppingIds { get; set; } = new();
+}
+
+public class ToppingRequest
+{
+    public string Name { get; set; } = string.Empty;
+}
+
 [ApiController]
 [Route("api/[controller]")]
 public class PizzaController(PizzaStoreService _service, AppDbContext _db) : ControllerBase
 {
     [HttpGet]
     [ProducesResponseType(typeof(IEnumerable<PizzaDTO>), 200)]
-    public IActionResult GetAll() => Ok(_service.GetAllPizza());
+    public IActionResult GetAll()
+    {
+        var pizza = _service.GetAllPizza();
+        var pizzaDto = pizza.Select(p => new PizzaDTO(p, _db)).ToList();
+        return Ok(pizzaDto);
+    }
 
     [HttpGet("{id}")]
     [ProducesResponseType(typeof(PizzaDTO), 200)]
@@ -27,16 +44,23 @@ public class PizzaController(PizzaStoreService _service, AppDbContext _db) : Con
     [ProducesResponseType(typeof(PizzaDTO), 201)]
     [ProducesResponseType(400)]
     [ProducesResponseType(409)]
-    public IActionResult Create(Pizzas pizzas)
+    public IActionResult Create(PizzaRequest req)
     {
-        var result = _service.CreatePizza(pizzas);
+
+        var data = new Pizzas
+        {
+            name = req.Name,
+            price = req.Price,
+            createdAt = DateTime.UtcNow,
+            updatedAt = DateTime.UtcNow
+
+        };
+
+        var result = _service.CreatePizza(data, req.ToppingIds);
 
         if (!result.Success)
         {
             if (result.Error == "Pizza already exist")
-                return Conflict(new { message = result.Error });
-
-            if (result.Error == "Toppings already exist")
                 return Conflict(new { message = result.Error });
 
             if (result.Error == "Toppings not found")
@@ -55,9 +79,16 @@ public class PizzaController(PizzaStoreService _service, AppDbContext _db) : Con
     [ProducesResponseType(404)]
     [ProducesResponseType(409)]
 
-    public IActionResult Update(int id, Pizzas pizzas)
+    public IActionResult Update(int id, PizzaRequest req)
     {
-        var result = _service.UpdatePizza(id, pizzas);
+
+        var data = new Pizzas
+        {
+            name = req.Name,
+            price = req.Price,
+        };
+
+        var result = _service.UpdatePizza(id, data, req.ToppingIds);
 
         if (!result.Success)
         {
@@ -118,9 +149,17 @@ public class ToppingsController(ToppingsService _service, AppDbContext _db) : Co
     [HttpPost]
     [ProducesResponseType(typeof(ToppingsDTO), 201)]
     [ProducesResponseType(409)]
-    public IActionResult Create(Toppings toppings)
+    public IActionResult Create(ToppingRequest req)
     {
-        var result = _service.CreateToppings(toppings);
+
+        var data = new Toppings
+        {
+            name = req.Name,
+            createAt = DateTime.UtcNow,
+            updateAt = DateTime.UtcNow
+        };
+
+        var result = _service.CreateToppings(data);
 
         if (!result.Success)
         {
@@ -135,9 +174,15 @@ public class ToppingsController(ToppingsService _service, AppDbContext _db) : Co
     [ProducesResponseType(typeof(ToppingsDTO), 200)]
     [ProducesResponseType(404)]
     [ProducesResponseType(409)]
-    public IActionResult Update(int id, Toppings toppings)
+    public IActionResult Update(int id, ToppingRequest req)
     {
-        var result = _service.UpdateToppings(id, toppings);
+
+        var data = new Toppings
+        {
+            name = req.Name
+        };
+
+        var result = _service.UpdateToppings(id, data);
 
         if (!result.Success)
         {

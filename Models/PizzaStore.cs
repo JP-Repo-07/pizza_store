@@ -8,6 +8,8 @@ public class Toppings
     public DateTime createAt { set; get; }
 
     public DateTime updateAt { set; get; }
+
+    public ICollection<PizzaTopping> PizzaToppings { get; set; } = new List<PizzaTopping>();
 }
 
 public class Pizzas
@@ -20,7 +22,17 @@ public class Pizzas
 
     public int price { set; get; }
 
-    public DateTime createAt { set; get; }
+    public DateTime createdAt { set; get; }
 
-    public DateTime updateAt { set; get; }
+    public DateTime updatedAt { set; get; }
+
+    public ICollection<PizzaTopping> PizzaToppings { get; set; } = new List<PizzaTopping>();
+}
+
+public class PizzaTopping
+{
+    public int PizzaId { get; set; }
+    public Pizzas Pizza { get; set; } = null!;
+    public int ToppingId { get; set; }
+    public Toppings Topping { get; set; } = null!;
 }
